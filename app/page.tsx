@@ -25,7 +25,7 @@ import {
 } from "lucide-react";
 import {
   catalogMenu,
-  categories,
+  categoriesByCount,
   dataUpdated,
   delivery,
   descriptionWarningIds,
@@ -338,6 +338,11 @@ export default function HomePage() {
               <span className="restaurant-tile-symbol">{index % 2 === 0 ? "✳" : "◈"}</span>
               <strong>{restaurant.name}</strong>
               <small>{restaurant.cuisine}</small>
+              {restaurant.branches.map((branch, branchIndex) => (
+                <span className="restaurant-branch" key={restaurant.name + branchIndex}>
+                  <span>{branch.address}</span><small>{branch.opens}–{branch.closes}</small>
+                </span>
+              ))}
               <span className="restaurant-tile-count">{restaurant.positions} позиций <ArrowUpRight size={14} /></span>
             </button>
           ))}
@@ -370,9 +375,16 @@ export default function HomePage() {
 
           <div className="filter-row">
             <button className={!selectedCategory ? "filter-chip active" : "filter-chip"} onClick={() => setSelectedCategory("")}>Всё меню</button>
-            {categories.slice(0, 11).map((category) => (
+            {categoriesByCount.slice(0, 8).map((category) => (
               <button className={selectedCategory === category ? "filter-chip active" : "filter-chip"} key={category} onClick={() => { setSelectedCategory(selectedCategory === category ? "" : category); setShowAll(false); }}>{category}</button>
             ))}
+            <label className="category-select">
+              <select value={selectedCategory} onChange={(event) => { setSelectedCategory(event.target.value); setShowAll(false); }} aria-label="Все категории">
+                <option value="">Все категории</option>
+                {categoriesByCount.map((category) => <option key={category} value={category}>{category}</option>)}
+              </select>
+              <ChevronDown size={13} />
+            </label>
             <label className="spice-select">
               <Flame size={14} />
               <select value={spiciness} onChange={(event) => setSpiciness(event.target.value)}>

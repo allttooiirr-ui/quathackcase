@@ -62,6 +62,14 @@ export const categories = Array.from(
   new Set(catalogMenu.map((item) => item.category).filter(Boolean))
 ).sort((a, b) => a.localeCompare(b, "ru"));
 
+const categoryFrequency = new Map<string, number>();
+for (const item of catalogMenu) {
+  categoryFrequency.set(item.category, (categoryFrequency.get(item.category) || 0) + 1);
+}
+export const categoriesByCount = categories.slice().sort(
+  (a, b) => (categoryFrequency.get(b) || 0) - (categoryFrequency.get(a) || 0) || a.localeCompare(b, "ru")
+);
+
 export function formatPrice(value: number): string {
   return new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 0 }).format(value) + " ₸";
 }
