@@ -28,6 +28,7 @@ import {
   categories,
   dataUpdated,
   delivery,
+  descriptionWarningIds,
   filterMenu,
   formatPrice,
   restaurants,
@@ -67,7 +68,8 @@ function MenuCard({
   quantity: number;
 }) {
   const hasDiscount = Boolean(item.old_price_kzt && item.old_price_kzt > item.price_kzt);
-  const detail = item.composition || item.description;
+  const hasUnverifiedDescription = descriptionWarningIds.has(item.id);
+  const detail = item.composition || (hasUnverifiedDescription ? "" : item.description);
   return (
     <article className="menu-card">
       <div className="dish-art">
@@ -81,17 +83,18 @@ function MenuCard({
         <div className="menu-card-meta">
           <span className="restaurant-name">{item.restaurant}</span>
           {item.spiciness === "острое" ? (
-            <span className="spice-tag spicy"><Flame size={12} /> Острое</span>
+            <span className="spice-tag spicy" title="Пометка каталога; отдельно кухней не подтверждена"><Flame size={12} /> Острое</span>
           ) : item.spiciness === "неострое" ? (
-            <span className="spice-tag">Неострое</span>
+            <span className="spice-tag" title="Пометка каталога; отдельно кухней не подтверждена">Неострое</span>
           ) : null}
         </div>
         <h3>{item.name}</h3>
         <p className="dish-description">
-          {detail || "Описание для этой позиции в каталоге не указано."}
+          {detail || (hasUnverifiedDescription ? "Описание в источнике расходится с названием. Уточните информацию у оператора." : "Описание для этой позиции в каталоге не указано.")}
         </p>
         <div className="portion-row">
           <span>{item.portion || "Порция не указана"}</span>
+          <a className="source-link" href={item.source_url} target="_blank" rel="noreferrer">Источник</a>
           {item.spiciness_note ? <span title={item.spiciness_note}>Пометка каталога ⓘ</span> : null}
         </div>
         <div className="card-bottom">
@@ -236,7 +239,7 @@ export default function HomePage() {
       ...lines,
       "",
       "Подытог: " + formatPrice(subtotal),
-      "Доставка: " + (courierFee ? formatPrice(courierFee) : "0 ₸"),
+      "Доставка: " + (courierFee ? "от " + formatPrice(courierFee) : "0 ₸"),
       "Предварительный итог: " + formatPrice(total),
       "Важно: итоговую цену подтверждает оператор."
     ].filter(Boolean).join("\n");
@@ -289,7 +292,7 @@ export default function HomePage() {
           <div className="eyebrow"><span /> THE MK FAMILY EXPERIENCE</div>
           <h1>Вкусное<br /><em>начинается</em><br />с выбора.</h1>
           <p className="hero-intro">
-            Восемь ресторанов. Одно пространство. Найдите любимое блюдо, соберите заказ и оставьте остальное нам.
+            Восемь ресторанов. Одно пространство. Найдите любимое блюдо, соберите корзину и подготовьте заявку для оператора.
           </p>
           <div className="hero-buttons">
             <a className="primary-button" href="#menu">Открыть меню <ArrowUpRight size={17} /></a>
@@ -498,10 +501,10 @@ export default function HomePage() {
                     )}
                     <div className="totals">
                       <div><span>Блюда</span><b>{formatPrice(subtotal)}</b></div>
-                      <div><span>{deliveryMode === "pickup" ? "Самовывоз" : "Доставка"}</span><b>{courierFee ? formatPrice(courierFee) : "0 ₸"}</b></div>
-                      <div className="total-line"><span>Предварительный итог</span><strong>{formatPrice(total)}</strong></div>
+                      <div><span>{deliveryMode === "pickup" ? "Самовывоз" : "Доставка (минимум)"}</span><b>{courierFee ? "от " + formatPrice(courierFee) : "0 ₸"}</b></div>
+                      <div className="total-line"><span>Предварительный итог{courierFee ? " от" : ""}</span><strong>{formatPrice(total)}</strong></div>
                     </div>
-                    <p className="operator-note">Это предварительный расчёт по данным кейса. Актуальность наличия и итоговую стоимость подтверждает оператор. Заявка не отправляется из демоверсии.</p>
+                    <p className="operator-note">Предварительный расчёт по базе кейса. Доставка показана от минимальной суммы источника; наличие и окончательную цену подтверждает оператор. Заявка не отправляется из демоверсии.</p>
                     <button className="primary-button copy-order-button" type="submit"><Copy size={16} /> Скопировать заявку</button>
                     {copyStatus && <p className="copy-status">{copyStatus}</p>}
                   </form>
@@ -521,7 +524,7 @@ export default function HomePage() {
             <div><strong>Помощник MK Family</strong><small>Поиск по каталогу</small></div>
             <button className="close-button" onClick={() => setAssistantOpen(false)} aria-label="Закрыть помощника"><X size={19} /></button>
           </div>
-          <div className="assistant-disclaimer">Помогает найти позиции по данным меню. Не подтверждает состав и безопасность при аллергии.</div>
+          <div className="assistant-disclaimer">Ищет по каталогу. Отметки остроты не подтверждены кухней; состав и безопасность при аллергии уточняйте у оператора.</div>
           <div className="chat-messages">
             {chat.map((message, index) => (
               <div className={"chat-message " + message.role} key={index}>

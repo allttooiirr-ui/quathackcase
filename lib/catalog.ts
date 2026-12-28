@@ -55,6 +55,9 @@ export const delivery = data.delivery;
 export const dataUpdated = data.updated;
 export const dataNotes = data.notes;
 
+// The source itself identifies these two name/description conflicts.
+export const descriptionWarningIds = new Set(["MK009", "MK194"]);
+
 export const categories = Array.from(
   new Set(catalogMenu.map((item) => item.category).filter(Boolean))
 ).sort((a, b) => a.localeCompare(b, "ru"));
